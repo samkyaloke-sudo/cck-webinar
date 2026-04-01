@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Starting Shortly — CCK Season 2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
+  <style>
+    @font-face { font-family: 'Signifier'; src: url('fonts/Signifier-Light.otf') format('opentype'); font-weight: 300; }
+    @font-face { font-family: 'Signifier'; src: url('fonts/Signifier-Regular.otf') format('opentype'); font-weight: 400; }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #FFFFFF;
+      --fg: #0A0A0A;
+      --fg-dim: #555555;
+      --fg-muted: #999999;
+      --border: #E0E0E0;
+    }
+
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Animated background rings */
+    .bg-rings {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      animation: ring-expand 8s ease-in-out infinite;
+    }
+    .ring:nth-child(1) { width: 200px; height: 200px; animation-delay: 0s; }
+    .ring:nth-child(2) { width: 400px; height: 400px; animation-delay: 2s; }
+    .ring:nth-child(3) { width: 600px; height: 600px; animation-delay: 4s; }
+    .ring:nth-child(4) { width: 800px; height: 800px; animation-delay: 6s; }
+    @keyframes ring-expand {
+      0%, 100% { opacity: 0.15; transform: scale(0.95); }
+      50% { opacity: 0.4; transform: scale(1.05); }
+    }
+
+    .cover-img {
+      width: 140px;
+      height: 140px;
+      border-radius: 20px;
+      object-fit: cover;
+      margin-bottom: 40px;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.08);
+      animation: float 4s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .label {
+      font-family: 'Geist Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--fg-muted);
+      margin-bottom: 16px;
+    }
+
+    .title {
+      font-family: 'Signifier', Georgia, serif;
+      font-size: clamp(32px, 4.5vw, 50px);
+      font-weight: 300;
+      line-height: 1.1;
+      margin-bottom: 16px;
+    }
+
+    .event-name {
+      font-size: 16px;
+      color: var(--fg-dim);
+      line-height: 1.6;
+      max-width: 540px;
+      margin-bottom: 48px;
+    }
+
+    .pulse-line {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 48px;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--fg-muted);
+      animation: pulse 2.4s ease-in-out infinite;
+    }
+
+    .starting {
+      font-family: 'Geist Mono', monospace;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      color: var(--fg-muted);
+      animation: pulse 2.4s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    .meta {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      color: var(--fg-muted);
+      font-size: 13px;
+    }
+
+    .meta-sep {
+      width: 1px;
+      height: 14px;
+      background: var(--border);
+    }
+
+    .meta a {
+      color: var(--fg-muted);
+      text-decoration: none;
+      border-bottom: 1px solid var(--border);
+      transition: color 0.2s, border-color 0.2s;
+    }
+
+    .meta a:hover {
+      color: var(--fg-dim);
+      border-color: var(--fg-dim);
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-rings">
+    <div class="ring"></div>
+    <div class="ring"></div>
+    <div class="ring"></div>
+    <div class="ring"></div>
+  </div>
+  <div class="container">
+    <img src="cck-cover.jpg" alt="Claude Community Kenya" class="cover-img">
+    <div class="label">Season 2</div>
+    <h1 class="title">Claude Community Kenya</h1>
+    <p class="event-name">Nairobi | Prompting, Projects & Claude Code Workflows</p>
+    <div class="pulse-line">
+      <span class="dot"></span>
+      <span class="starting">Starting shortly...</span>
+    </div>
+    <div class="meta">
+      <span>April 1, 2026</span>
+      <span class="meta-sep"></span>
+      <span>6:00 PM EAT</span>
+      <span class="meta-sep"></span>
+      <a href="https://luma.com/q3hqya54" target="_blank">lu.ma/q3hqya54</a>
+    </div>
+  </div>
+</body>
+</html>

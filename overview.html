@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Collaboration, Not Commands — CCK Webinar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
+  <style>
+    @font-face { font-family: 'Signifier'; src: url('fonts/Signifier-Light.otf') format('opentype'); font-weight: 300; }
+    @font-face { font-family: 'Signifier'; src: url('fonts/Signifier-Regular.otf') format('opentype'); font-weight: 400; }
+    @font-face { font-family: 'Signifier'; src: url('fonts/Signifier-Medium.otf') format('opentype'); font-weight: 500; }
+    @font-face { font-family: 'Signifier'; src: url('fonts/Signifier-Bold.otf') format('opentype'); font-weight: 700; }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #FFFFFF;
+      --bg-card: #F7F7F7;
+      --fg: #0A0A0A;
+      --fg-dim: #555555;
+      --fg-muted: #999999;
+      --border: #E0E0E0;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono { font-family: 'Geist Mono', monospace; }
+    h1, h2, h3, .serif { font-family: 'Signifier', Georgia, serif; }
+
+    /* Layout */
+    .layout { display: flex; min-height: 100vh; }
+
+    /* Guide — left side */
+    .guide {
+      width: 220px;
+      position: fixed;
+      top: 50%;
+      left: 0;
+      transform: translateY(-50%);
+      padding: 0 32px;
+      z-index: 50;
+    }
+
+    .guide-title {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--fg-muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+
+    .guide-nav {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .guide-nav a {
+      display: block;
+      padding: 8px 0;
+      text-decoration: none;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 13px;
+      color: var(--fg-muted);
+      transition: color 0.2s;
+      position: relative;
+    }
+
+    .guide-nav a:hover { color: var(--fg-dim); }
+
+    .guide-nav a.active {
+      color: var(--fg);
+      font-weight: 600;
+    }
+
+    .guide-nav .g-num {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 10px;
+      font-weight: 600;
+      margin-right: 8px;
+    }
+
+    /* Main */
+    .main {
+      margin-left: 220px;
+      flex: 1;
+    }
+
+    /* Slides */
+    .slide {
+      min-height: 100vh;
+      padding: 0 80px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      max-width: 900px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .slide-inner {
+      width: 100%;
+      max-width: 640px;
+    }
+
+    .slide-label {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--fg-muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+
+    .slide h1 {
+      font-size: clamp(36px, 4.5vw, 58px);
+      font-weight: 300;
+      line-height: 1.12;
+      margin-bottom: 20px;
+    }
+
+    .slide h2 {
+      font-size: 34px;
+      font-weight: 400;
+      line-height: 1.2;
+      margin-bottom: 16px;
+    }
+
+    .slide .desc {
+      font-size: 17px;
+      color: var(--fg-dim);
+      line-height: 1.7;
+      max-width: 580px;
+    }
+
+    /* Expandable items */
+    .expand-group {
+      width: 100%;
+      margin-top: 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .expand-item {
+      overflow: hidden;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .expand-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px 0;
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.2s;
+    }
+
+    .expand-item:not(:last-child) .expand-head {
+      border-bottom-color: var(--border);
+    }
+
+    .expand-head h3 {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      flex: 1;
+    }
+
+    .expand-head .tag {
+      font-family: 'Geist Mono', monospace;
+      font-size: 10px;
+      color: var(--fg-muted);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      background: var(--bg-card);
+      padding: 3px 8px;
+      border-radius: 3px;
+    }
+
+    .expand-head .chevron {
+      color: var(--fg-muted);
+      font-size: 18px;
+      transition: transform 0.3s;
+      line-height: 1;
+    }
+
+    .expand-item.open .expand-head .chevron {
+      transform: rotate(45deg);
+    }
+
+    .expand-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s ease;
+    }
+
+    .expand-item.open .expand-body {
+      max-height: 400px;
+    }
+
+    .expand-body-inner {
+      padding: 8px 0 24px 0;
+    }
+
+    .expand-body p {
+      font-size: 14px;
+      color: var(--fg-dim);
+      line-height: 1.7;
+    }
+
+    .expand-body .modes {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .expand-body .mode {
+      font-size: 13px;
+      color: var(--fg-dim);
+      line-height: 1.5;
+      padding-left: 16px;
+      position: relative;
+    }
+
+    .expand-body .mode::before {
+      content: '';
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--fg-muted);
+      position: absolute;
+      left: 0;
+      top: 8px;
+    }
+
+    /* Cards — click to show detail */
+    .card-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      width: 100%;
+      margin-top: 32px;
+    }
+
+    .card-row.three { grid-template-columns: 1fr 1fr 1fr; }
+
+    .crd {
+      padding: 24px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .crd:hover { border-color: #BBB; background: var(--bg-card); }
+
+    .crd .crd-tag {
+      font-family: 'Geist Mono', monospace;
+      font-size: 10px;
+      color: var(--fg-muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .crd h3 {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 0;
+      transition: margin 0.3s;
+    }
+
+    .crd .crd-detail {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s ease;
+      font-size: 13px;
+      color: var(--fg-dim);
+      line-height: 1.6;
+    }
+
+    .crd.open h3 { margin-bottom: 10px; }
+    .crd.open .crd-detail { max-height: 200px; }
+
+    /* Flow */
+    .flow {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 28px 0;
+      flex-wrap: wrap;
+    }
+
+    .flow-s {
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+
+    .flow-s.em { border-color: var(--fg); font-weight: 700; }
+
+    .flow-a { color: var(--fg-muted); font-size: 14px; }
+
+    /* Quote */
+    .qt {
+      border-left: 2px solid var(--fg);
+      padding: 16px 24px;
+      margin-top: 32px;
+      max-width: 540px;
+    }
+
+    .qt p {
+      font-family: 'Signifier', Georgia, serif;
+      font-size: 16px;
+      font-weight: 300;
+      font-style: italic;
+      line-height: 1.6;
+    }
+
+    .qt .qt-a {
+      font-family: 'Geist Mono', monospace;
+      font-size: 11px;
+      color: var(--fg-muted);
+      margin-top: 8px;
+      font-style: normal;
+    }
+
+    /* Demo marker */
+    .demo {
+      font-size: 13px;
+      color: var(--fg-muted);
+      font-style: italic;
+      margin-top: 20px;
+    }
+
+    .demo::before { content: '→ '; }
+
+    /* Pricing */
+    .pricing {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 14px;
+      width: 100%;
+      margin-top: 28px;
+    }
+
+    .pc {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 28px 22px;
+      text-align: center;
+    }
+
+    .pc.ft { border-width: 2px; border-color: var(--fg); }
+
+    .pc .pc-name {
+      font-family: 'Geist Mono', monospace;
+      font-size: 10px;
+      color: var(--fg-muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .pc .pc-price {
+      font-family: 'Signifier', Georgia, serif;
+      font-size: 30px;
+      font-weight: 300;
+      margin-bottom: 14px;
+    }
+
+    .pc .pc-price span { font-size: 12px; color: var(--fg-dim); }
+
+    .pc ul {
+      list-style: none;
+      text-align: left;
+      font-size: 12px;
+      color: var(--fg-dim);
+      line-height: 2;
+    }
+
+    .pc ul li::before { content: '→ '; color: var(--fg-muted); }
+
+    /* Navigation arrows */
+    .nav-arrows {
+      position: fixed;
+      bottom: 32px;
+      right: 32px;
+      display: flex;
+      gap: 8px;
+      z-index: 100;
+    }
+
+    .nav-arr {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 18px;
+      color: var(--fg);
+      transition: all 0.2s;
+      user-select: none;
+    }
+
+    .nav-arr:hover {
+      background: var(--fg);
+      color: var(--bg);
+      border-color: var(--fg);
+    }
+
+    /* Resources list */
+    .res-list {
+      list-style: none;
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .res-list li {
+      font-size: 14px;
+      color: var(--fg-dim);
+      line-height: 1.6;
+      padding-left: 20px;
+      position: relative;
+    }
+
+    .res-list li::before {
+      content: '→';
+      position: absolute;
+      left: 0;
+      color: var(--fg-muted);
+    }
+
+    .res-list li strong {
+      color: var(--fg);
+    }
+
+    /* Loader */
+    #loader {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.6s, visibility 0.6s;
+    }
+    #loader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    #loader .pulse {
+      width: 40px; height: 40px;
+      border: 1.5px solid var(--fg);
+      border-radius: 50%;
+      animation: pulse 1s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(0.8); opacity: 0.4; }
+      50% { transform: scale(1.2); opacity: 1; }
+    }
+
+    /* Progress bar */
+    #progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2px;
+      background: var(--fg);
+      z-index: 200;
+      transition: width 0.15s;
+      width: 0%;
+    }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+    .reveal-delay-4 { transition-delay: 0.4s; }
+
+    /* Typewriter */
+    .typewriter::after {
+      content: '|';
+      animation: blink 1s step-end infinite;
+      color: var(--fg-muted);
+      font-weight: 300;
+    }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+    /* Presenter mode */
+    .presenter-mode {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      font-family: 'Geist Mono', monospace;
+      font-size: 9px;
+      color: var(--fg-muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      z-index: 101;
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+    }
+    .presenter-mode.visible { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <div id="loader"><div class="pulse"></div></div>
+  <div id="progress"></div>
+  <div class="presenter-mode" id="presenterIndicator">PRESENTER MODE</div>
+
+  <div class="layout">
+
+    <!-- Guide -->
+    <aside class="guide">
+      <div class="guide-title">Session flow</div>
+      <ul class="guide-nav" id="guideNav">
+        <li><a href="#hero" data-slide="hero" class="active">Home</a></li>
+        <li><a href="#shift" data-slide="shift"><span class="g-num">01</span> The Shift</a></li>
+        <li><a href="#know" data-slide="know"><span class="g-num">02</span> Who They Are</a></li>
+        <li><a href="#plan" data-slide="plan"><span class="g-num">03</span> Plan The Work</a></li>
+        <li><a href="#do" data-slide="do"><span class="g-num">04</span> Do The Work</a></li>
+        <li><a href="#setup" data-slide="setup"><span class="g-num">05</span> Set Them Up</a></li>
+        <li><a href="#alex" data-slide="alex"><span class="g-num">06</span> Real Story</a></li>
+        <li><a href="#close" data-slide="close"><span class="g-num">07</span> Close</a></li>
+      </ul>
+    </aside>
+
+    <!-- Main -->
+    <div class="main">
+
+      <!-- Hero -->
+      <div class="slide" id="hero"><div class="slide-inner">
+        <div class="slide-label mono reveal">Claude Community Kenya · Season 2</div>
+        <h1 class="reveal reveal-delay-1 typewriter" id="heroTitle"></h1>
+        <p class="desc reveal reveal-delay-2">How to actually work with AI — from understanding it, to leading it, to setting it up for your work.</p>
+        <p class="mono reveal reveal-delay-3" style="font-size: 12px; color: var(--fg-muted); margin-top: 24px;">April 1, 2026 · 6:00 PM EAT · Sam Kyalo</p>
+      </div></div>
+
+      <!-- 01 -->
+      <div class="slide" id="shift"><div class="slide-inner">
+        <div class="slide-label mono reveal">01 · The Shift</div>
+        <h2 class="reveal reveal-delay-1">It's not a command.<br>It's a collaboration.</h2>
+        <p class="desc reveal reveal-delay-2">Most people treat AI like a search engine. But real AI work is a conversation — you build context, shared understanding, and a shared approach over time.</p>
+
+        <div class="card-row reveal reveal-delay-3">
+          <div class="crd" onclick="this.classList.toggle('open')">
+            <div class="crd-tag">The old way</div>
+            <h3>One prompt. One output.</h3>
+            <div class="crd-detail">Type a command, get a result, wonder why it missed the point. Copy a better prompt from the internet. Start over. Repeat.</div>
+          </div>
+          <div class="crd" onclick="this.classList.toggle('open')">
+            <div class="crd-tag">The shift</div>
+            <h3>A working relationship.</h3>
+            <div class="crd-detail">Give context. Build understanding together. Iterate. Get back something that actually moves your work forward — because the AI understands what you're trying to do.</div>
+          </div>
+        </div>
+      </div></div>
+
+      <!-- 02 -->
+      <div class="slide" id="know"><div class="slide-inner">
+        <div class="slide-label mono reveal">02 · Who They Are</div>
+        <h2 class="reveal reveal-delay-1">Know who you're hiring.</h2>
+        <p class="desc reveal reveal-delay-2">Before you work with anyone, understand how they think, what they're capable of, and where they fall short.</p>
+
+        <div class="expand-group reveal reveal-delay-3">
+          <div class="expand-item" onclick="toggle(this)">
+            <div class="expand-head">
+              <h3>The Brain — Large Language Models</h3>
+              <span class="tag">LLMs</span>
+              <span class="chevron">+</span>
+            </div>
+            <div class="expand-body"><div class="expand-body-inner">
+              <p>Predicts the next word so well it's indistinguishable from thinking. Trained on billions of documents. "Autocomplete with a PhD in everything."</p>
+            </div></div>
+          </div>
+          <div class="expand-item" onclick="toggle(this)">
+            <div class="expand-head">
+              <h3>Different Brains, Different Strengths</h3>
+              <span class="tag">Models</span>
+              <span class="chevron">+</span>
+            </div>
+            <div class="expand-body"><div class="expand-body-inner">
+              <p>Haiku — fast, light tasks. Sonnet — the everyday workhorse. Opus — deep reasoning, complex work. Different capability = different cost. This is why plans differ.</p>
+            </div></div>
+          </div>
+          <div class="expand-item" onclick="toggle(this)">
+            <div class="expand-head">
+              <h3>The Memory Problem</h3>
+              <span class="tag">Stateless</span>
+              <span class="chevron">+</span>
+            </div>
+            <div class="expand-body"><div class="expand-body-inner">
+              <p>Your assistant has amnesia. Every conversation starts completely fresh. The context window is their only working memory — everything you want them to know has to fit in it.</p>
+            </div></div>
+          </div>
+          <div class="expand-item" onclick="toggle(this)">
+            <div class="expand-head">
+              <h3>What Fills The Context Window</h3>
+              <span class="tag">PART</span>
+              <span class="chevron">+</span>
+            </div>
+            <div class="expand-body"><div class="expand-body-inner">
+              <p><strong>P</strong>rompt (what you type) · <strong>A</strong>rchive (chat history) · <strong>R</strong>esources (files, images) · <strong>T</strong>ools (web search, integrations) — plus invisible system instructions from the app itself.</p>
+            </div></div>
+          </div>
+          <div class="expand-item" onclick="toggle(this)">
+            <div class="expand-head">
+              <h3>Where They Get It Wrong</h3>
+              <span class="tag">Limits</span>
+              <span class="chevron">+</span>
+            </div>
+            <div class="expand-body"><div class="expand-body-inner">
+              <p>Hallucination — confidently stating something plausible but wrong. Knowledge frozen at training date. Can't access your internal data unless you give it. Your domain expertise is the filter it doesn't have.</p>
+            </div></div>
+          </div>
+          <div class="expand-item" onclick="toggle(this)">
+            <div class="expand-head">
+              <h3>Same Brain, Different Body</h3>
+              <span class="tag">Apps</span>
+              <span class="chevron">+</span>
+            </div>
+            <div class="expand-body"><div class="expand-body-inner">
+              <p>Claude.ai, Co-work, ChatGPT — the app gives the brain a mouth, hands, and eyes. Same intelligence, different capabilities depending on the body it's in.</p>
+            </div></div>
+          </div>
+        </div>
+
+        <div class="qt">
+          <p>"You now know more about how AI works than 90% of people using it."</p>
+        </div>
+      </div></div>
+
+      <!-- 03 -->
+      <div class="slide" id="plan"><div class="slide-inner">
+        <div class="slide-label mono reveal">03 · Plan The Work</div>
+        <h2 class="reveal reveal-delay-1">Before you touch AI.</h2>
+        <p class="desc reveal reveal-delay-2">What's the goal? Who does what? What tools? What guardrails? The strategic layer most people skip entirely.</p>
+
+        <div class="expand-group reveal reveal-delay-3">
+          <div class="expand-item" onclick="toggle(this)">
+            <div class="expand-head">
+              <h3>What are you trying to accomplish?</h3>
+              <span class="tag">Goal</span>
+              <span class="chevron">+</span>
+            </div>
+            <div class="expand-body"><div class="expand-body-inner">
+              <p>Get specific. What does success look like? What will you do with the output? What kind of thinking is involved — simple but time-consuming, or complex and exploratory?</p>
+            </div></div>
+          </div>
+          <div class="expand-item" onclick="toggle(this)">
+            <div class="expand-head">
+              <h3>How should the work be divided?</h3>
+              <span class="tag">Modes</span>
+              <span class="chevron">+</span>
+            </div>
+            <div class="expand-body"><div class="expand-body-inner">
+              <p>Three modes:</p>
+              <div class="modes">
+                <div class="mode"><strong>Automation</strong> — AI executes, you review the result</div>
+                <div class="mode"><strong>Augmentation</strong> — you think together as partners</div>
+                <div class="mode"><strong>Agency</strong> — AI works independently within boundaries you set</div>
+              </div>
+            </div></div>
+          </div>
+          <div class="expand-item" onclick="toggle(this)">
+            <div class="expand-head">
+              <h3>What tools are available?</h3>
+              <span class="tag">Platform</span>
+              <span class="chevron">+</span>
+            </div>
+            <div class="expand-body"><div class="expand-body-inner">
+              <p>Platform awareness — what can each tool actually do? What are its limits? What plan are you on? Different AI systems have different strengths.</p>
+            </div></div>
+          </div>
+          <div class="expand-item" onclick="toggle(this)">
+            <div class="expand-head">
+              <h3>What are the guardrails?</h3>
+              <span class="tag">Ethics</span>
+              <span class="chevron">+</span>
+            </div>
+            <div class="expand-body"><div class="expand-body-inner">
+              <p>Who needs to know AI was involved? How will you verify accuracy? What are the quality standards? You own the output — always.</p>
+            </div></div>
+          </div>
+        </div>
+      </div></div>
+
+      <!-- 04 -->
+      <div class="slide" id="do"><div class="slide-inner">
+        <div class="slide-label mono reveal">04 · Do The Work</div>
+        <h2 class="reveal reveal-delay-1">Build shared understanding.</h2>
+        <p class="desc reveal reveal-delay-2">Not the perfect prompt. A conversation where context accumulates and shared language develops.</p>
+
+        <div class="flow reveal reveal-delay-3">
+          <div class="flow-s">Describe</div>
+          <span class="flow-a">→</span>
+          <div class="flow-s">Produce</div>
+          <span class="flow-a">→</span>
+          <div class="flow-s">Evaluate</div>
+          <span class="flow-a">→</span>
+          <div class="flow-s">Refine</div>
+          <span class="flow-a">→</span>
+          <div class="flow-s em">Repeat</div>
+        </div>
+
+        <div class="card-row three">
+          <div class="crd" onclick="this.classList.toggle('open')">
+            <div class="crd-tag">Product</div>
+            <h3>What do you want?</h3>
+            <div class="crd-detail">Define the output. Format, length, audience, what "done" looks like. Specificity closes the gap between what you need and what you get.</div>
+          </div>
+          <div class="crd" onclick="this.classList.toggle('open')">
+            <div class="crd-tag">Process</div>
+            <h3>How should it be done?</h3>
+            <div class="crd-detail">Steps, methods, priorities. Should AI decide the approach, or follow yours? Give examples. Break complex tasks into stages.</div>
+          </div>
+          <div class="crd" onclick="this.classList.toggle('open')">
+            <div class="crd-tag">Performance</div>
+            <h3>How should it behave?</h3>
+            <div class="crd-detail">Tone, depth, pace. Push back or follow your lead? Act as reviewer, advisor, or executor? This changes the dynamic entirely.</div>
+          </div>
+        </div>
+
+        <div class="qt">
+          <p>"Your first prompt is never your best. The skill is in the back-and-forth."</p>
+        </div>
+
+        <div class="demo">Live demo — building context in a blank chat. Bad vs good. The iteration loop in action.</div>
+      </div></div>
+
+      <!-- 05 -->
+      <div class="slide" id="setup"><div class="slide-inner">
+        <div class="slide-label mono reveal">05 · Set Them Up</div>
+        <h2 class="reveal reveal-delay-1">Give them what they need.</h2>
+        <p class="desc reveal reveal-delay-2">You've hired them and know how to lead them. Now — start from scratch every time, or set them up properly?</p>
+
+        <div class="card-row reveal reveal-delay-3">
+          <div class="crd" onclick="this.classList.toggle('open')">
+            <div class="crd-tag">Claude.ai Projects</div>
+            <h3>Persistent context on the web</h3>
+            <div class="crd-detail"><strong>Instructions</strong> — their job description. How to behave, what to prioritise. <strong>Files</strong> — the knowledge base. Docs, data, reference material loaded across every conversation.</div>
+          </div>
+          <div class="crd" onclick="this.classList.toggle('open')">
+            <div class="crd-tag">Co-work</div>
+            <h3>Persistent context on your computer</h3>
+            <div class="crd-detail">Works with your actual files and folders. Can read, create, and organise locally. Same brain, hands on your desk. Best for building and organising real documents.</div>
+          </div>
+        </div>
+
+        <div class="qt">
+          <p>"The difference between a temp and a full-time hire is context."</p>
+        </div>
+
+        <div class="demo">Live demo — the project that built this presentation. Real files, real instructions, real history.</div>
+      </div></div>
+
+      <!-- 06 -->
+      <div class="slide" id="alex"><div class="slide-inner">
+        <div class="slide-label mono reveal">06 · Real Story</div>
+        <h2 class="reveal reveal-delay-1">Let's Drift &times; Claude Projects</h2>
+        <p class="desc reveal reveal-delay-2">Alex on how Claude Projects changed how his team actually works. Real setup, real results, real questions.</p>
+
+        <div class="qt">
+          <p>"Placeholder for Alex's key quote about using Claude Projects for Let's Drift."</p>
+          <div class="qt-a">— Alex, Founder, Let's Drift</div>
+        </div>
+      </div></div>
+
+      <!-- 07 -->
+      <div class="slide" id="close"><div class="slide-inner">
+        <div class="slide-label mono reveal">07 · Close</div>
+        <h2 class="reveal reveal-delay-1">How well will you<br>resource them?</h2>
+        <p class="desc reveal reveal-delay-2" style="margin-bottom: 28px;">You've met your assistant. You know how to lead them. You know how to set them up. Now — how much will you invest?</p>
+
+        <div class="pricing">
+          <div class="pc">
+            <div class="pc-name">Free</div>
+            <div class="pc-price">$0</div>
+            <ul>
+              <li>Sonnet model</li>
+              <li>Limited conversations</li>
+              <li>5 Projects</li>
+              <li>Web search</li>
+            </ul>
+          </div>
+          <div class="pc ft">
+            <div class="pc-name">Pro</div>
+            <div class="pc-price">$20<span>/mo</span></div>
+            <ul>
+              <li>All models incl. Opus</li>
+              <li>5× more usage</li>
+              <li>Unlimited Projects</li>
+              <li>Co-work</li>
+            </ul>
+          </div>
+          <div class="pc">
+            <div class="pc-name">Max</div>
+            <div class="pc-price">$100<span>/mo</span></div>
+            <ul>
+              <li>Everything in Pro</li>
+              <li>25× usage</li>
+              <li>Unrestricted Opus</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="expand-group" style="margin-top: 36px;">
+          <div class="expand-item" onclick="toggle(this)">
+            <div class="expand-head">
+              <h3>Resources to take with you</h3>
+              <span class="chevron">+</span>
+            </div>
+            <div class="expand-body"><div class="expand-body-inner">
+              <ul class="res-list">
+                <li><strong>4D Framework Custom Instructions</strong> — paste into any Claude Project</li>
+                <li><strong>Anthropic AI Fluency Course</strong> — free, go deeper on everything today</li>
+                <li><strong>Dharmesh Shah — "You To The Power of AI"</strong> — INBOUND 2025 keynote</li>
+              </ul>
+            </div></div>
+          </div>
+          <div class="expand-item" onclick="toggle(this)">
+            <div class="expand-head">
+              <h3>The framework behind today's session</h3>
+              <span class="chevron">+</span>
+            </div>
+            <div class="expand-body"><div class="expand-body-inner">
+              <p>Everything I walked you through maps to Anthropic's 4D Framework — Delegation, Description, Discernment, Diligence. The course is free. The custom instructions are yours. Your assistant is waiting.</p>
+            </div></div>
+          </div>
+        </div>
+      </div></div>
+
+    </div>
+  </div>
+
+  <!-- Nav arrows -->
+  <div class="nav-arrows">
+    <div class="nav-arr" onclick="goPrev()">←</div>
+    <div class="nav-arr" onclick="goNext()">→</div>
+  </div>
+
+  <script>
+    // === LOADER ===
+    window.addEventListener('load', () => {
+      setTimeout(() => document.getElementById('loader').classList.add('hidden'), 400);
+    });
+
+    // === TYPEWRITER ===
+    const title = "Collaboration,\nNot Commands.";
+    const heroEl = document.getElementById('heroTitle');
+    let ci = 0;
+    function typeWriter() {
+      if (ci < title.length) {
+        if (title.charAt(ci) === '\n') {
+          heroEl.appendChild(document.createElement('br'));
+        } else {
+          heroEl.appendChild(document.createTextNode(title.charAt(ci)));
+        }
+        ci++;
+        setTimeout(typeWriter, 45);
+      } else {
+        heroEl.classList.remove('typewriter');
+      }
+    }
+    setTimeout(typeWriter, 800);
+
+    // === SCROLL REVEAL ===
+    const revealEls = document.querySelectorAll('.reveal');
+    const revealObs = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add('visible');
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+    revealEls.forEach(el => revealObs.observe(el));
+
+    // === PROGRESS BAR ===
+    window.addEventListener('scroll', () => {
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = (window.scrollY / docHeight) * 100;
+      document.getElementById('progress').style.width = progress + '%';
+    });
+
+    // === EXPAND TOGGLE ===
+    function toggle(el) { el.classList.toggle('open'); }
+
+    // === NAVIGATION ===
+    const slides = document.querySelectorAll('.slide');
+    const navLinks = document.querySelectorAll('#guideNav a');
+    const slideIds = Array.from(slides).map(s => s.id);
+    let idx = 0;
+
+    function goTo(id) {
+      document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function goNext() {
+      idx = Math.min(idx + 1, slideIds.length - 1);
+      goTo(slideIds[idx]);
+    }
+
+    function goPrev() {
+      idx = Math.max(idx - 1, 0);
+      goTo(slideIds[idx]);
+    }
+
+    // Active guide state
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          idx = slideIds.indexOf(entry.target.id);
+          navLinks.forEach(l => l.classList.remove('active'));
+          const a = document.querySelector(`#guideNav a[data-slide="${entry.target.id}"]`);
+          if (a) a.classList.add('active');
+        }
+      });
+    }, { threshold: 0.4 });
+
+    slides.forEach(s => obs.observe(s));
+
+    // Keyboard
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); goNext(); }
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); goPrev(); }
+      if (e.key === 'f' || e.key === 'F') {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen();
+          document.getElementById('presenterIndicator').classList.add('visible');
+          setTimeout(() => document.getElementById('presenterIndicator').classList.remove('visible'), 2000);
+        } else {
+          document.exitFullscreen();
+        }
+      }
+    });
+  </script>
+
+</body>
+</html>
